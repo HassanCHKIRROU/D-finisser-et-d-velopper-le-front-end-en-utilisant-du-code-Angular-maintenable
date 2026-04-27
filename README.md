@@ -1,29 +1,65 @@
-# OlympicGamesStarter
+# Olympic Games App 
+Application Angular de visualisation des résultats olympiques. Permet de consulter les médailles par pays et d'analyser l'évolution des performances sur les différentes éditions.
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.0.6.
 
-Don't forget to install your node_modules before starting (`npm install`).
+## Sommaire
+- Fonctionnalités.
+- Prérequis techniques.
+- Installation et lancement.
+- Structure du projet.
+- Captures d'ecran.
 
-## Development server
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Fonctionnalités
+### Dashboard (page d'accueil)
+- Affichage d'un graphique circulaire des médailles par pays.
+- Statistiques globales : nombre de pays et nombre d'éditions des JO.
+- Clic sur un pays → redirection vers la page détail.
 
-## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+### Page détail pays
+- Informations clés : nombre de participations, total médailles, total athlètes.
+- Graphique linéaire d'évolution des médailles par édition.
+- Bouton retour vers le dashboard.
 
-## Where to start
 
-As you can see, an architecture has already been defined for the project. It is just a suggestion, you can choose to use your own. The predefined architecture includes (in addition to the default angular architecture) the following:
+### Gestion des erreurs
+- Page 404 pour les routes inexistantes.
+- Message d'erreur pour pays non trouvé.
+- Gestion des erreurs réseau avec bouton "Réessayer".
+- États de chargement avec spinner.
 
-- `components` folder: contains every reusable components
-- `pages` folder: contains components used for routing
-- `core` folder: contains the business logic (`services` and `models` folders)
 
-I suggest you to start by understanding this starter code. Pay an extra attention to the `app-routing.module.ts` and the `olympic.service.ts`.
+### Responsive design:
+- Adaptation automatique sur desktop, tablette et mobile.
+- Interface fluide sur toutes les tailles d'écran.
 
-Once mastered, you should continue by creating the typescript interfaces inside the `models` folder. As you can see I already created two files corresponding to the data included inside the `olympic.json`. With your interfaces, improve the code by replacing every `any` by the corresponding interface.
 
-You're now ready to implement the requested features.
+## Prérequis techniques:
+- **Node.js*: version 24.13.1
+- **npm*: version 11.8.0
+- **Angular CLI*: version 21.1.4
 
-Good luck!
+
+## Installation & Lancement:
+### Installation:
+
+- Installer les dépendances avec: 
+npm install
+
+### Lancement:
+
+- lancer l'application avec:
+ng serve
+
+
+## Structure du projet:
+- Cliquer sur le path ci-dessous:
+![Architecture du projet](src/assets/images/architecture.png)
+
+
+## Captures d'ecran:
+- Les captures d'ecran sont disponible dans le dossier :
+   (src/assets/images/screenShots)
+
+

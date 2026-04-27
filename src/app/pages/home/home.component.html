@@ -1,20 +1,57 @@
-<h2>Olympic games app</h2>
-<hr/>
-<div>
-  <div>
-    <div class="center">
-      <div>{{ titlePage }}</div>
+<div class="dashboard-container">
+  <!-- Logo centré tout en haut -->
+  <div class="logo-header">
+    <img src="assets/images/teleSport.png" alt="TéléSport Logo" class="logo" />
+  </div>
+
+  <!-- Titre sous le logo -->
+  <div class="dashboard-header">
+    <h1>Olympic Games App</h1>
+    <hr />
+  </div>
+
+  <div class="page-title center">
+    <div>{{ titlePage }}</div>
+  </div>
+
+  <!-- État de chargement -->
+  <div *ngIf="isLoading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading Olympic data...</p>
+  </div>
+
+  <!-- Gestion des erreurs -->
+  <div *ngIf="error && !isLoading" class="error-container">
+    <div class="error-icon">⚠️</div>
+    <h2>Unable to load data</h2>
+    <p>{{ error }}</p>
+    <button class="retry-btn" (click)="retry()">Try again</button>
+  </div>
+
+  <!-- Contenu principal -->
+  <div *ngIf="!error && !isLoading && stats.length > 0">
+    <div class="stats-container">
+      <app-stat-card
+        *ngFor="let stat of stats"
+        [label]="stat.label"
+        [value]="stat.value"
+      ></app-stat-card>
     </div>
-    <div class="split">
-      <div>
-        <p>Number of countries</p>
-        <p>{{ totalCountries }}</p>
-      </div>
-      <div>
-        <p>Number of JOs</p>
-        <p>{{ totalJOs }}</p>
-      </div>
+
+    <div *ngIf="chartData.length > 0" class="chart-wrapper">
+      <app-chart
+        type="pie"
+        [labels]="chartLabels"
+        [data]="chartData"
+        label="Medals"
+        [backgroundColor]="chartColors"
+        (onClick)="onChartClick($event)"
+      ></app-chart>
+      <p class="chart-hint">💡 Click on a country to see details</p>
+    </div>
+
+    <div *ngIf="chartData.length === 0 && !isLoading" class="no-data">
+      <p>No medal data available for any country.</p>
     </div>
   </div>
-  <canvas id="DashboardPieChart">{{ pieChart }}</canvas>
 </div>

@@ -1,0 +1,28 @@
+.go-back-container {
+  display: flex;
+  justify-content: center;
+  margin: 30px 0 20px 0;
+}
+
+.go-back-btn {
+  color: #0b868f;
+  text-decoration: none;
+  font-weight: bold;
+  padding: 8px 16px;
+  border: 1px solid #0b868f;
+  border-radius: 20px;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background-color: #0b868f;
+    color: white;
+    text-decoration: none;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .go-back-btn {
+    font-size: 0.9rem;
+    padding: 6px 12px;
+  }
+}

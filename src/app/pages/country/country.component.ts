@@ -1,67 +1,109 @@
-import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Component, OnInit} from '@angular/core';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
-import Chart from 'chart.js/auto';
-
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { OlympicService } from '../../core/services/olympic.service';
+import { Olympic } from '../../shared/models/olympic.model';
 
 @Component({
   selector: 'app-country',
   templateUrl: './country.component.html',
   styleUrls: ['./country.component.scss']
 })
-export class CountryComponent implements OnInit {
-  private olympicUrl = './assets/mock/olympic.json';
-  public lineChart!: Chart<"line", string[], number>;
-  public titlePage: string = '';
-  public totalEntries: any = 0;
-  public totalMedals: number = 0;
-  public totalAthletes: number = 0;
-  public error!: string;
+export class CountryComponent implements OnInit, OnDestroy {
 
-  constructor(private route: ActivatedRoute, private router: Router, private http: HttpClient) {
-  }
+  titlePage: string = '';
+  totalEntries: number = 0;
+  totalMedals: number = 0;
+  totalAthletes: number = 0;
+  chartLabels: number[] = [];
+  chartData: number[] = [];
+  error: string | null = null;
+  isLoading: boolean = true;
+  
+  stats: { label: string; value: number }[] = [];
 
-  ngOnInit() {
-    let countryName: string | null = null
-    this.route.paramMap.subscribe((param: ParamMap) => countryName = param.get('countryName'));
-    this.http.get<any[]>(this.olympicUrl).pipe().subscribe(
-      (data) => {
-        if (data && data.length > 0) {
-          const selectedCountry = data.find((i: any) => i.country === countryName);
-          this.titlePage = selectedCountry.country;
-          const participations = selectedCountry?.participations.map((i: any) => i);
-          this.totalEntries = participations?.length ?? 0;
-          const years = selectedCountry?.participations.map((i: any) => i.year) ?? [];
-          const medals = selectedCountry?.participations.map((i: any) => i.medalsCount.toString()) ?? [];
-          this.totalMedals = medals.reduce((accumulator: any, item: any) => accumulator + parseInt(item), 0);
-          const nbAthletes = selectedCountry?.participations.map((i: any) => i.athleteCount.toString()) ?? []
-          this.totalAthletes = nbAthletes.reduce((accumulator: any, item: any) => accumulator + parseInt(item), 0);
-          this.buildChart(years, medals);
-        }
-      },
-      (error: HttpErrorResponse) => {
-        this.error = error.message
-      }
-    );
-  }
+  private subscription: Subscription = new Subscription();
+  private countryName: string | null = null;
 
-  buildChart(years: number[], medals: string[]) {
-    const lineChart = new Chart("countryChart", {
-      type: 'line',
-      data: {
-        labels: years,
-        datasets: [
-          {
-            label: "medals",
-            data: medals,
-            backgroundColor: '#0b868f'
-          },
-        ]
-      },
-      options: {
-        aspectRatio: 2.5
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private olympicService: OlympicService
+  ) {}
+
+
+
+  ngOnInit(): void {
+    const subParams = this.route.paramMap.subscribe(params => {
+      this.countryName = params.get('countryName');
+      if (this.countryName) {
+        this.loadCountryData(this.countryName);
+      } else {
+        this.error = 'No country specified';
+        this.isLoading = false;
       }
     });
-    this.lineChart = lineChart;
+    this.subscription.add(subParams);
+  }
+
+
+
+  private loadCountryData(countryName: string): void {
+    this.isLoading = true;
+    this.error = null;
+    
+    const sub = this.olympicService.getCountryByName(countryName).subscribe({
+      next: (country: Olympic | undefined) => {
+        if (country && country.participations && country.participations.length > 0) {
+          this.titlePage = country.country;
+          this.totalEntries = this.olympicService.getTotalEntries(country);
+          this.totalMedals = this.olympicService.getTotalMedals(country);
+          this.totalAthletes = this.olympicService.getTotalAthletes(country);
+          
+          this.stats = [
+            { label: 'Number of entries', value: this.totalEntries },
+            { label: 'Total medals', value: this.totalMedals },
+            { label: 'Total athletes', value: this.totalAthletes }
+          ];
+          
+          this.chartLabels = country.participations.map(p => p.year);
+          this.chartData = country.participations.map(p => p.medalsCount);
+          this.isLoading = false;
+        } else {
+          // Pays sans données de participation
+          this.error = `No participation data available for "${countryName}".`;
+          this.isLoading = false;
+        }
+      },
+      error: (err: Error) => {
+        this.error = err.message;
+        this.isLoading = false;
+        console.error('Error loading country data:', err);
+      }
+    });
+    this.subscription.add(sub);
+  }
+
+
+
+  retry(): void {
+    if (this.countryName) {
+      this.loadCountryData(this.countryName);
+    } else {
+      this.router.navigate(['/']);
+    }
+  }
+
+
+
+  goBack(): void {
+    this.router.navigate(['/']);
+  }
+
+
+  
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
   }
 }

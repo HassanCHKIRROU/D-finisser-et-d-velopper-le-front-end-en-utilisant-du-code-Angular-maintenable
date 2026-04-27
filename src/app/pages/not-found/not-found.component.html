@@ -1,4 +1,11 @@
-<div class="center">
-  <h2>No corresponding page found</h2>
-  <a routerLink="">Go back</a>
+<div class="not-found-container">
+  <div class="not-found-content">
+    <div class="error-code">404</div>
+    <h1>Page not found</h1>
+    <p>Oops! The page you are looking for doesn't exist or has been moved.</p>
+    <div class="actions">
+      <button class="home-btn" routerLink="/">🏠 Back to dashboard</button>
+      <button class="back-btn" (click)="goBack()">← Go back</button>
+    </div>
+  </div>
 </div>

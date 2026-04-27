@@ -1,0 +1,38 @@
+.stat-card {
+  padding: 15px 25px;
+  border: solid #0b868f 1px;
+  border-radius: 10px;
+  color: gray;
+  text-align: center;
+  min-width: 150px;
+  background: white;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .stat-label {
+    margin: 0 0 5px 0;
+    font-size: 0.9rem;
+  }
+
+  .stat-value {
+    margin: 0;
+    font-weight: bold;
+    color: #0b868f;
+    font-size: 1.5rem;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .stat-card {
+    min-width: 120px;
+    padding: 10px 15px;
+
+    .stat-value {
+      font-size: 1.2rem;
+    }
+  }
+}
