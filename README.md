@@ -36,9 +36,9 @@ Application Angular de visualisation des résultats olympiques. Permet de consul
 
 
 ## Prérequis techniques:
-- **Node.js*: version 24.13.1
-- **npm*: version 11.8.0
-- **Angular CLI*: version 21.1.4
+- **Node.js*: version : >=18.x
+- **npm*: version : >= 9.x 
+- **Angular CLI*: version : 18.0.6
 
 
 ## Installation & Lancement:

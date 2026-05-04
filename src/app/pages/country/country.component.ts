@@ -23,7 +23,8 @@ export class CountryComponent implements OnInit, OnDestroy {
   stats: { label: string; value: number }[] = [];
 
   private subscription: Subscription = new Subscription();
-  private countryName: string | null = null;
+ // private countryName: string | null = null; 
+  private identifier: string | null = null;
 
 
   constructor(
@@ -36,9 +37,10 @@ export class CountryComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const subParams = this.route.paramMap.subscribe(params => {
-      this.countryName = params.get('countryName');
-      if (this.countryName) {
-        this.loadCountryData(this.countryName);
+     // this.countryName = params.get('countryName'); 
+      this.identifier = params.get('identifier');
+      if (this.identifier) {
+        this.loadCountryData(this.identifier);
       } else {
         this.error = 'No country specified';
         this.isLoading = false;
@@ -48,8 +50,8 @@ export class CountryComponent implements OnInit, OnDestroy {
   }
 
 
-
-  private loadCountryData(countryName: string): void {
+/*
+  private loadCountryData(identifier: string): void {
     this.isLoading = true;
     this.error = null;
     
@@ -84,12 +86,65 @@ export class CountryComponent implements OnInit, OnDestroy {
     });
     this.subscription.add(sub);
   }
+*/
 
+
+
+ private loadCountryData(identifier: string): void {
+    this.isLoading = true;
+    this.error = null;
+    
+    // Essayer de convertir en nombre
+    const id = parseInt(identifier, 10);
+    let serviceCall;
+    
+    if (!isNaN(id)) {
+      // C'est un ID numérique → chercher par ID
+      serviceCall = this.olympicService.getCountryById(id);
+    } else {
+      // C'est un nom → chercher par nom
+      serviceCall = this.olympicService.getCountryByName(identifier);
+    }
+    
+    const sub = serviceCall.subscribe({
+      next: (country: Olympic | undefined) => {
+        if (country) {
+          this.displayCountry(country);
+        } else {
+          this.router.navigate(['/not-found']);
+        }
+      },
+      error: (err: Error) => {
+        this.error = err.message;
+        this.isLoading = false;
+      }
+    });
+    this.subscription.add(sub);
+  }
+
+
+
+  private displayCountry(country: Olympic): void {
+    this.titlePage = country.country;
+    this.totalEntries = this.olympicService.getTotalEntries(country);
+    this.totalMedals = this.olympicService.getTotalMedals(country);
+    this.totalAthletes = this.olympicService.getTotalAthletes(country);
+    
+    this.stats = [
+      { label: 'Number of entries', value: this.totalEntries },
+      { label: 'Total medals', value: this.totalMedals },
+      { label: 'Total athletes', value: this.totalAthletes }
+    ];
+    
+    this.chartLabels = country.participations.map(p => p.year);
+    this.chartData = country.participations.map(p => p.medalsCount);
+    this.isLoading = false;
+  }
 
 
   retry(): void {
-    if (this.countryName) {
-      this.loadCountryData(this.countryName);
+    if (this.identifier) {
+      this.loadCountryData(this.identifier);
     } else {
       this.router.navigate(['/']);
     }

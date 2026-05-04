@@ -21,6 +21,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   isLoading: boolean = true;
 
   stats: { label: string; value: number }[] = [];
+  chartCountries:{id:number; name:string}[] = [];
+
 
   private subscription: Subscription = new Subscription();
 
@@ -47,6 +49,11 @@ export class HomeComponent implements OnInit, OnDestroy {
         if (data && data.length > 0) {
           this.totalCountries = this.olympicService.getTotalCountries(data);
           this.totalJOs = this.olympicService.getTotalJOs(data);
+
+          this.chartCountries = data.map(country => ({
+            id: country.id,
+            name: country.country
+          }));
           
           this.stats = [
             { label: 'Number of countries', value: this.totalCountries },
@@ -54,8 +61,12 @@ export class HomeComponent implements OnInit, OnDestroy {
           ];
           
           const medalsPerCountry = this.olympicService.getMedalsPerCountry(data);
-          this.chartLabels = medalsPerCountry.map(item => item.country);
-          this.chartData = medalsPerCountry.map(item => item.medals);
+         this.chartLabels = this.chartCountries.map(c => c.name);
+          
+          this.chartData = data.map(country => 
+          this.olympicService.getTotalMedals(country));
+         // this.chartLabels = medalsPerCountry.map(item => item.country);
+         // this.chartData = medalsPerCountry.map(item => item.medals);
           this.isLoading = false;
         } else {
           this.error = 'No data available. Please try again later.';
@@ -74,8 +85,8 @@ export class HomeComponent implements OnInit, OnDestroy {
 
 
   onChartClick(index: number): void {
-    if (this.chartLabels[index] && !this.error) {
-      this.router.navigate(['country', this.chartLabels[index]]);
+    if (this.chartCountries[index]){
+      this.router.navigate(['country', this.chartCountries[index].id]);
     }
   }
 

@@ -16,6 +16,7 @@ export class OlympicService {
   constructor(private http: HttpClient) {}
 
 
+//Charge les données depuis le fichier JSON mocké via HTTP
   loadOlympicData(): Observable<Olympic[]> {
     return this.http.get<Olympic[]>(this.olympicUrl).pipe(
       timeout(this.REQUEST_TIMEOUT),
@@ -25,6 +26,16 @@ export class OlympicService {
 
 
 
+  //Récupèrer les information d'un pays spécique par son ID
+  getCountryById(id:number): Observable<Olympic | undefined> {
+    return this.loadOlympicData().pipe(
+      map(data=>data.find(country=>country.id===id))
+    );
+  }
+
+
+
+ //Récupère les informations d'un pays spécifique par son nom 
   getCountryByName(countryName: string): Observable<Olympic | undefined> {
     return this.loadOlympicData().pipe(
       map(data => {
@@ -43,6 +54,7 @@ export class OlympicService {
 
 
 
+  //Calcule la somme des médailles d'un pays sur toutes ses participations
   getTotalMedals(country: Olympic): number {
     if (!country || !country.participations) return 0;
     return country.participations.reduce(
@@ -53,6 +65,7 @@ export class OlympicService {
 
 
 
+  //Calcule la somme des athlètes d'un pays
   getTotalAthletes(country: Olympic): number {
     if (!country || !country.participations) return 0;
     return country.participations.reduce(
@@ -63,6 +76,7 @@ export class OlympicService {
 
 
 
+  //Compte le nombre de participations d'un pays aux JO
   getTotalEntries(country: Olympic): number {
     if (!country || !country.participations) return 0;
     return country.participations.length;
@@ -70,6 +84,7 @@ export class OlympicService {
 
 
 
+  //Calcule le nombre unique d'années olympiques représentées
   getTotalJOs(olympicData: Olympic[]): number {
     if (!olympicData || olympicData.length === 0) return 0;
     const allYears = olympicData.flatMap(country =>
@@ -80,12 +95,14 @@ export class OlympicService {
 
 
 
+  //Compte le nombre total de pays dans la base
   getTotalCountries(olympicData: Olympic[]): number {
     return olympicData?.length || 0;
   }
 
   
   
+  //Prépare les données pour le graphique circulaire (dashboard)
   getMedalsPerCountry(olympicData: Olympic[]): { country: string; medals: number }[] {
     if (!olympicData || olympicData.length === 0) return [];
     return olympicData.map(country => ({
@@ -96,6 +113,7 @@ export class OlympicService {
 
 
   
+  //Gère centralement les erreurs HTTP et applicatives
   private handleError(error: HttpErrorResponse | Error): Observable<never> {
     let errorMessage = 'An unexpected error occurred';
 

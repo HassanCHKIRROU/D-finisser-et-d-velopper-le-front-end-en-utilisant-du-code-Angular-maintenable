@@ -10,7 +10,8 @@ const routes: Routes = [
     component: HomeComponent,
   },
   {
-    path: 'country/:countryName',
+    //path: 'country/:countryName',
+    path: 'country/:identifier',
     component: CountryComponent
   },
   {
